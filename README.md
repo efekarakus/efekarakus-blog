@@ -33,7 +33,7 @@ The tagline shows under the title, on the home page, and in search results and l
 
 Work in progress goes in `_drafts/`, without the date in the file name. Drafts show up with `make serve` and are never published.
 
-The draft **"A guide to writing on this site"** (`_drafts/figures-guide.md`) shows everything a post can use, with the markdown for each:
+The draft **"A guide to writing on this site"** (`_drafts/figures-guide.md`, at http://localhost:4000/guide/ in the preview) shows everything a post can use, with the markdown for each:
 
 - highlights (`<mark>`), footnotes, which become margin notes on wide screens, and callouts (`> [!TIP]`)
 - interactive diagrams of boxes and arrows, in a ` ```flow ` block

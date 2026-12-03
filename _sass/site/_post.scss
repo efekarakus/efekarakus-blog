@@ -74,8 +74,11 @@
 .post-footer {
   margin-top: 3.4rem;
 
-  .fleuron {
+  &::before {
+    content: "";
+    display: block;
     margin-bottom: 2.2rem;
+    @include rule($ink-4);
   }
 }
 

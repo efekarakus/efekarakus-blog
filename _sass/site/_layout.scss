@@ -25,9 +25,15 @@
   font-weight: 500;
   letter-spacing: 0.01em;
   font-variant-caps: small-caps;
+  // The padding is always there, so the highlight on hover moves nothing.
+  padding: 0.06em 0.24em;
+  margin: 0 -0.24em;
+  background: marker(highlight(yellow)) no-repeat left center / 0% 100%;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  &:hover {
-    @include highlighted(highlight(yellow));
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 100%;
   }
 }
 
@@ -58,13 +64,16 @@
 }
 
 .site-footer {
-  padding: 2rem 0 3rem;
+  padding: 0 0 3rem;
   color: var(--ink-3);
   font-size: 0.86em;
   text-align: center;
 
-  .fleuron {
-    margin-bottom: 1rem;
+  .wrap::before {
+    content: "";
+    display: block;
+    margin-bottom: 1.6rem;
+    @include rule($ink-4);
   }
 
   nav {
@@ -79,11 +88,6 @@
 
   a {
     @include prose.pencil-link(2, yellow);
-  }
-
-  .colophon {
-    margin-top: 0.8rem;
-    font-style: italic;
   }
 }
 

@@ -1,9 +1,10 @@
 ---
 title: "A guide to writing on this site"
 tagline: "Every element a post can use, from highlights and callouts to interactive diagrams and charts."
+permalink: /guide/
 ---
 
-This draft is a reference for writing posts. It only shows up with `make serve`, which renders drafts, and is never published. Each section shows an element and the markdown that produces it.
+This draft is a reference for writing posts. Like every draft, it only shows up with `make serve`, at [/guide/](/guide/), and is never published. Each section shows an element and the markdown that produces it.
 
 ## Front matter
 
@@ -31,7 +32,7 @@ Footnotes are written the usual way.[^margin] On wide screens they move into the
 > Quotations get a pencil line down their side.
 > — An attribution
 
-A horizontal rule (`---` on its own line) becomes a fleuron:
+A horizontal rule (`---` on its own line) is drawn as a faint pencil line:
 
 ---
 

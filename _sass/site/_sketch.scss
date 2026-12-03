@@ -111,6 +111,13 @@
   );
 }
 
+// A faint pencil line across the text column, for separating sections.
+@mixin rule($color) {
+  height: 0.5em;
+  border: 0;
+  background: underline($color, 2, 1.2) no-repeat center / 100% 100%;
+}
+
 // Applies a highlighter stroke behind inline text, one stroke per line when
 // the text wraps.
 @mixin highlighted($color, $variant: 1) {

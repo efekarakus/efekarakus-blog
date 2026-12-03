@@ -4,22 +4,22 @@ layout: default
 {%- comment -%}
   Every article, newest first, grouped by year. The topic buttons filter the
   list in the browser and keep the choice in the address (/?topic=craft);
-  without JavaScript they still link there and the whole list shows.
+  without JavaScript they still link there and the whole list shows. Topics
+  without articles are left out.
 {%- endcomment -%}
+{%- assign posts = site.posts -%}
 <div class="home wrap">
   <section class="home-intro prose">
     {{ content }}
   </section>
 
-  <div class="home-subscribe">
-    {%- include subscribe.html id="home" prompt="Get new articles by email." -%}
-  </div>
-
   <nav class="topics" aria-label="Topics" data-topic-filter>
-    <a class="chip" href="{{ '/' | relative_url }}" data-topic="" aria-current="true">All <span class="chip-count">{{ site.posts.size }}</span></a>
+    <a class="chip" href="{{ '/' | relative_url }}" data-topic="" aria-current="true">All <span class="chip-count">{{ posts.size }}</span></a>
     {%- for topic in site.data.topics -%}
-    {%- assign topic_posts = site.posts | where: "topic", topic.id %}
+    {%- assign topic_posts = posts | where: "topic", topic.id -%}
+    {%- if topic_posts.size > 0 %}
     <a class="chip chip-{{ topic.color }}" href="{{ '/' | relative_url }}?topic={{ topic.id }}" data-topic="{{ topic.id }}" aria-current="false">{{ topic.name }} <span class="chip-count">{{ topic_posts.size }}</span></a>
+    {%- endif -%}
     {%- endfor %}
   </nav>
   {%- for topic in site.data.topics %}
@@ -27,7 +27,7 @@ layout: default
   {%- endfor %}
 
   <div class="index">
-    {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+    {%- assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
     {%- for year in years %}
     <section class="index-year" aria-labelledby="year-{{ year.name }}">
       <h2 id="year-{{ year.name }}">{{ year.name }}</h2>
@@ -35,7 +35,7 @@ layout: default
         {%- for post in year.items %}
         <li class="entry" data-topic="{{ post.topic }}">
           <p class="entry-head">
-            <a class="entry-title" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+            <a class="entry-title" href="{{ post.url | relative_url }}"><span>{{ post.title | escape }}</span></a>
             {%- if post.favorite %}
             <span class="favorite" role="img" aria-label="One of my favorites" title="One of my favorites"></span>
             {%- endif %}
@@ -49,9 +49,6 @@ layout: default
         {%- endfor %}
       </ol>
     </section>
-    {%- endfor %}
-    {%- for topic in site.data.topics %}
-    <p class="topic-empty" data-topic-empty="{{ topic.id }}" hidden>No articles on {{ topic.name | downcase }} yet.</p>
     {%- endfor %}
   </div>
 </div>

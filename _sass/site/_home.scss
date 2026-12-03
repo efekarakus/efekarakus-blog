@@ -15,11 +15,6 @@
   }
 }
 
-.home-subscribe {
-  margin-top: 1.6rem;
-  font-size: 0.92em;
-}
-
 .topics {
   display: flex;
   flex-wrap: wrap;
@@ -78,15 +73,20 @@
   font-weight: 500;
   line-height: 1.3;
   text-wrap: pretty;
-  padding: 0 0.14em;
-  margin: 0 -0.14em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  background: marker(highlight(yellow)) no-repeat left center / 0% 100%;
-  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  &:hover,
-  &:focus-visible {
+  // The highlight is on the inner span: as an inline box it gets one stroke
+  // per line when a long title wraps.
+  span {
+    padding: 0 0.14em;
+    margin: 0 -0.14em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background: marker(highlight(yellow)) no-repeat left center / 0% 100%;
+    transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  &:hover span,
+  &:focus-visible span {
     background-size: 100% 100%;
   }
 }
@@ -123,12 +123,6 @@
   position: absolute;
   left: -1.35em;
   top: 0.95rem;
-}
-
-.topic-empty {
-  margin-top: 2rem;
-  color: var(--ink-3);
-  font-style: italic;
 }
 
 @media (max-width: $small-screen) {

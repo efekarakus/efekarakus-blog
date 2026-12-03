@@ -22,7 +22,6 @@ function filterTopics() {
   const entries = [...document.querySelectorAll(".entry[data-topic]")];
   const years = [...document.querySelectorAll(".index-year")];
   const notes = [...document.querySelectorAll("[data-topic-note]")];
-  const empties = [...document.querySelectorAll("[data-topic-empty]")];
   const topics = new Set(chips.map((chip) => chip.dataset.topic));
 
   const topicInAddress = () => {
@@ -34,19 +33,14 @@ function filterTopics() {
     for (const chip of chips) {
       chip.setAttribute("aria-current", String(chip.dataset.topic === topic));
     }
-    let shown = 0;
     for (const entry of entries) {
       entry.hidden = topic !== "" && entry.dataset.topic !== topic;
-      if (!entry.hidden) shown += 1;
     }
     for (const year of years) {
       year.hidden = !year.querySelector(".entry:not([hidden])");
     }
     for (const note of notes) {
       note.hidden = note.dataset.topicNote !== topic;
-    }
-    for (const empty of empties) {
-      empty.hidden = shown > 0 || empty.dataset.topicEmpty !== topic;
     }
   };
 

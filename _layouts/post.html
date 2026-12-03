@@ -29,20 +29,21 @@ layout: default
   </div>
 
   <footer class="post-footer">
-    <p class="fleuron" aria-hidden="true">❦</p>
     {%- if revised > published %}
     <p class="post-revised">Last revised on <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%B %-d, %Y" }}</time>.</p>
     {%- endif %}
     <div class="post-subscribe">
       {%- include subscribe.html id="post" prompt="Enjoyed this? Get the next article by email." -%}
     </div>
-    {%- if page.previous or page.next %}
+    {%- assign older = page.previous -%}
+    {%- assign newer = page.next -%}
+    {%- if older or newer %}
     <nav class="post-pagination" aria-label="More articles">
-      {%- if page.previous %}
-      <a class="older" href="{{ page.previous.url | relative_url }}" rel="prev"><span>Older</span><strong>{{ page.previous.title | escape }}</strong></a>
+      {%- if older %}
+      <a class="older" href="{{ older.url | relative_url }}" rel="prev"><span>Older</span><strong>{{ older.title | escape }}</strong></a>
       {%- endif %}
-      {%- if page.next %}
-      <a class="newer" href="{{ page.next.url | relative_url }}" rel="next"><span>Newer</span><strong>{{ page.next.title | escape }}</strong></a>
+      {%- if newer %}
+      <a class="newer" href="{{ newer.url | relative_url }}" rel="next"><span>Newer</span><strong>{{ newer.title | escape }}</strong></a>
       {%- endif %}
     </nav>
     {%- endif %}

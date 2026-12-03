@@ -143,19 +143,9 @@ a {
     }
   }
 
-  // A fleuron instead of a line between sections.
   hr {
-    margin: 2.2em 0;
-    border: 0;
-    height: 1.5em;
-    text-align: center;
-    overflow: visible;
-
-    &::before {
-      content: "❦";
-      color: var(--rubric);
-      font-size: 1.15em;
-    }
+    @include rule($ink-4);
+    margin: 2.4em 0;
   }
 
   img {
