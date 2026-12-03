@@ -1,0 +1,12 @@
+{%- comment -%}
+  The Buttondown newsletter form.
+  include.id: a unique suffix for the input id. include.prompt: the label.
+{%- endcomment -%}
+<form class="subscribe" action="https://buttondown.email/api/emails/embed-subscribe/efekarakus" method="post" target="popupwindow" onsubmit="window.open('{{ site.newsletter_url }}', 'popupwindow')">
+  <label for="subscribe-{{ include.id }}">{{ include.prompt }}</label>
+  <div class="subscribe-row">
+    <input class="input" type="email" name="email" id="subscribe-{{ include.id }}" placeholder="you@example.com" autocomplete="email" required>
+    <input type="hidden" value="1" name="embed">
+    <button class="button" type="submit">Subscribe</button>
+  </div>
+</form>

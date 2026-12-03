@@ -1,0 +1,112 @@
+// Code, with a syntax theme in the same inks as the rest of the page.
+@use "tokens" as *;
+@use "sketch" as *;
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--mono);
+  font-variant-numeric: normal;
+  font-feature-settings: normal;
+  hyphens: manual;
+}
+
+:not(pre) > code {
+  padding: 0.08em 0.32em 0.12em;
+  border-radius: 0.32em 0.18em 0.36em 0.22em / 0.28em 0.4em 0.24em 0.36em;
+  background: var(--paper-deep);
+  font-size: 0.8em;
+  overflow-wrap: break-word;
+}
+
+a > code {
+  background: transparent;
+}
+
+.highlighter-rouge,
+pre {
+  position: relative;
+}
+
+pre {
+  margin: 1.4em 0;
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  border-radius: 7px 4px 8px 5px / 5px 8px 4px 7px;
+  background: var(--paper-deep);
+  box-shadow: inset 0 0 0 1px rgba(166, 154, 136, 0.28);
+  font-size: 0.74em;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.prose div.highlighter-rouge {
+  margin-top: 1.4em;
+  margin-bottom: 1.4em;
+
+  pre {
+    margin: 0;
+  }
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  padding: 0.12em 0.65em 0.2em;
+  border: 0;
+  background: sketch-box($paper-raised, $ink-4) no-repeat center / 100% 100%;
+  color: var(--ink-3);
+  font-family: var(--serif);
+  font-size: 0.7em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  .highlighter-rouge:hover &,
+  &:focus-visible,
+  &.is-copied {
+    opacity: 1;
+  }
+
+  &:hover {
+    background-image: sketch-box(highlight(yellow), $ink-3, 2);
+    color: var(--ink);
+  }
+}
+
+@media (hover: none) {
+  .code-copy {
+    opacity: 1;
+  }
+}
+
+// Rouge token classes.
+.highlight {
+  color: var(--ink);
+
+  .c, .c1, .cm, .cs, .cd { color: #6e6457; font-style: italic; }
+  .cp, .cpf { color: #6e6457; }
+  .k, .kd, .kn, .kp, .kr, .kv { color: #9b3326; }
+  .kc { color: #9b3326; }
+  .kt, .nc, .nn { color: #2e6ca3; }
+  .s, .s1, .s2, .sb, .sc, .sd, .sh, .sx, .dl { color: #36703f; }
+  .se, .si, .sr, .ss { color: #2f7a6a; }
+  .m, .mi, .mf, .mh, .mo, .mb, .mx, .il { color: #8f4d0f; }
+  .nf, .fm { color: #2b5c95; }
+  .nb, .bp { color: #7650aa; }
+  .na, .nt, .py { color: #9b3326; }
+  .nv, .vi, .vg, .vc { color: #6a4a2a; }
+  .no { color: #8f4d0f; }
+  .o, .ow { color: #5b5247; }
+  .p, .pi { color: #6f665a; }
+  .gd { color: #9b3326; background: rgba(249, 194, 184, 0.45); }
+  .gi { color: #2f6a3c; background: rgba(199, 232, 192, 0.55); }
+  .gh, .gu { color: #2e6ca3; font-weight: 600; }
+  .ge { font-style: italic; }
+  .gs { font-weight: 600; }
+  .err { color: inherit; background: none; }
+}

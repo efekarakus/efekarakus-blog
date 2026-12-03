@@ -1,0 +1,17 @@
+# Every post belongs to exactly one topic, set with `topic:` in its front
+# matter (posts without one are "craft", set in the site config). The home page shows
+# the topics in this order as filters. The build fails if a post names a topic
+# that is not listed here.
+#
+#   id:          the value used in front matter and in /?topic=<id>
+#   name:        the label shown on the site
+#   description: one line shown when the filter is selected
+#   color:       highlight color: yellow, rose, sky, mint, lilac, or peach
+- id: craft
+  name: Craft
+  description: Software engineering, design, and the work of building products.
+  color: sky
+- id: life
+  name: Life
+  description: Reading, philosophy, and everything outside of work.
+  color: peach

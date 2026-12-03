@@ -1,75 +1,31 @@
 # CLAUDE.md
 
-## Overview
+A personal Jekyll blog at https://www.efekarakus.com/, built in a container and deployed to S3 and CloudFront by a manual GitHub Actions workflow. The README covers running, writing, and publishing.
 
-This is a personal Jekyll blog hosted at https://www.efekarakus.com/. It uses the Minima theme and is deployed to AWS S3 with CloudFront distribution via GitHub Actions.
+## Commands
 
-## Development Commands
+Every command runs in the container; do not install Ruby or gems on the host.
 
-### Local Development
-
-Development is done with docker:
-```bash
-# Build site using Docker (production mode)
-make docker-build
-
-# Run local server using Docker (port 4000)
-make docker-run
+```sh
+make serve   # preview at http://localhost:4000 with drafts and live reload
+make build   # production build; fails on a broken figure or an unknown topic
 ```
 
-## Repository Structure
+Changes to the site config or to the plugins need `make serve` to be restarted.
 
-### Core Jekyll Directories
-- `_posts/` - Blog posts in Markdown format with `YYYY-MM-DD-title.md` naming convention
-- `_layouts/` - Page templates (default.html, home.html, post.html)
-- `_includes/` - Reusable HTML fragments (footer.html, google-analytics.html, label.html)
-- `_sass/` - Custom Sass stylesheets
-- `_drafts/` - Unpublished draft posts
-- `_site/` - Generated static site (excluded from git)
+## Must hold
 
-### Configuration
-- `_config.yml` - Jekyll site configuration (title, plugins, Google Analytics)
-- `Gemfile` - Ruby dependencies including Jekyll and plugins
-- `.jekyll-cache/` - Build cache (excluded from git)
+- Post URLs never change. They come from Jekyll's `date` permalink style and each post's `categories`, and other sites link to them. Don't change either for an existing post.
+- Every post has exactly one topic, from the topics data file; the default is `craft`. The build enforces it.
+- No compute, database, or third-party runtime dependency. The output is static files for S3. Fonts and scripts are served from the site; scripts are plain JavaScript modules with no build step or npm packages.
+- The site works without JavaScript: every article is listed, footnotes stay at the end of posts, and figures show a text version.
+- Editing a post's file changes its "Last revised" date, which comes from git. Avoid bulk edits to old posts.
 
-### Infrastructure
-- `infra/oidc.yaml` - AWS OIDC configuration for GitHub Actions deployment
-- `.github/workflows/publish.yaml` - Deployment workflow that builds site and uploads to S3
+## Writing posts
 
-## Blog Post Format
+Posts are markdown (kramdown, GFM input) with YAML front matter: `title`, `tagline`, and optionally `topic`, `favorite`, `categories`, `redirect_from`. The draft "A guide to writing on this site" documents every element a post can use, including callouts and the `flow` and `chart` figure blocks. Keep it up to date when adding or changing an element.
 
-Posts follow Jekyll's front matter convention:
-```yaml
----
-layout: post
-title: "Your Title"
-tagline: "Succinct description of the blog explaining the key point(s) of the post."
-tags: [tag1, tag2] # Prefer existing tags when possible.
----
-```
+## Style
 
-Posts are written in Markdown with Kramdown syntax and use Rouge for syntax highlighting.
-
-## Plugins
-
-The site uses the following Jekyll plugins:
-- `jekyll-feed` - Generate Atom feed
-- `jekyll-seo-tag` - Add SEO meta tags
-- `jekyll-last-modified-at` - Track page modification dates
-- `jekyll-redirect-from` - Handle URL redirects
-
-## Deployment
-
-Deployment is triggered manually via GitHub Actions workflow dispatch. The workflow:
-1. Builds the site using Docker
-2. Authenticates to AWS using OIDC
-3. Uploads `_site/` contents to S3
-4. Invalidates CloudFront cache
-
-Required GitHub secrets: `GH_ACTION_IAM_ROLE_ARN`, `S3_BUCKET_NAME`, `CLOUDFRONT_ID`
-
-## Important Notes
-
-- Jekyll version >= 3.8.6
-- Theme: Minima ~> 2.0
-- Changes to `_config.yml` require server restart
+- Hand-drawn shapes (highlighter marks, pencil underlines, rough boxes) are SVG backgrounds produced by Sass functions, so colors in them are Sass values. The same colors are also CSS custom properties (`--hl-*` for highlighters, `--ink-*` for strokes and text) for everything else, including figures.
+- Figures are drawn by JavaScript from JSON that a build plugin produces from the YAML in a `flow` or `chart` block. Validate new options in the plugin, so that mistakes fail the build with a message that names the post.

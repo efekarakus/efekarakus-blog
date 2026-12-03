@@ -1,45 +1,57 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  Every article, newest first, grouped by year. The topic buttons filter the
+  list in the browser and keep the choice in the address (/?topic=craft);
+  without JavaScript they still link there and the whole list shows.
+{%- endcomment -%}
+<div class="home wrap">
+  <section class="home-intro prose">
+    {{ content }}
+  </section>
 
-<div class="home">
-  {%- if page.title -%}
-  <h1 class="page-heading">{{ page.title }}</h1>
-  {%- endif -%}
-
-  {{ content }}
-  <div class="subscription">
-    <div class="subscription-content">
-      If you find these posts valuable, you can subscribe to the newsletter here!
-      <form action="https://buttondown.email/api/emails/embed-subscribe/efekarakus" method="post" target="popupwindow"
-        onsubmit="window.open('https://buttondown.email/efekarakus', 'popupwindow')" class="embeddable-buttondown-form">
-        <input class="email" type="email" name="email" id="bd-email" placeholder="Email address">
-        <input type="hidden" value="1" name="embed"></input>
-        <input class="subscribe" type="submit" value="Subscribe"></input>
-      </form>
-    </div>
+  <div class="home-subscribe">
+    {%- include subscribe.html id="home" prompt="Get new articles by email." -%}
   </div>
-  {%- if site.posts.size > 0 -%}
-  <h2 class="post-list-heading">{{ page.list_title | default: "Posts" }}</h2>
-  <ul class="post-list">
-    {%- for post in site.posts -%}
-    <li>
-      <div class="post-title-wrapper">
-        {%- if post.favorite -%}
-        <span class="favorite">★ </span>
-        {%- endif -%}
-        <a class="post-link" href="{{ post.url | relative_url }}">
-          {{ post.title | escape }}
-        </a>
-        {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
-        <span class="post-meta"> {{ post.date | date: date_format }}</span>
-      </div>
-      {%- if post.tagline -%}
-      <div class="post-tagline">{{ post.tagline }}</div>
-      {%- endif -%}
-    </li>
-    {%- endfor -%}
-  </ul>
-  {%- endif -%}
 
+  <nav class="topics" aria-label="Topics" data-topic-filter>
+    <a class="chip" href="{{ '/' | relative_url }}" data-topic="" aria-current="true">All <span class="chip-count">{{ site.posts.size }}</span></a>
+    {%- for topic in site.data.topics -%}
+    {%- assign topic_posts = site.posts | where: "topic", topic.id %}
+    <a class="chip chip-{{ topic.color }}" href="{{ '/' | relative_url }}?topic={{ topic.id }}" data-topic="{{ topic.id }}" aria-current="false">{{ topic.name }} <span class="chip-count">{{ topic_posts.size }}</span></a>
+    {%- endfor %}
+  </nav>
+  {%- for topic in site.data.topics %}
+  <p class="topic-note" data-topic-note="{{ topic.id }}" hidden>{{ topic.description }}</p>
+  {%- endfor %}
+
+  <div class="index">
+    {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+    {%- for year in years %}
+    <section class="index-year" aria-labelledby="year-{{ year.name }}">
+      <h2 id="year-{{ year.name }}">{{ year.name }}</h2>
+      <ol class="entries">
+        {%- for post in year.items %}
+        <li class="entry" data-topic="{{ post.topic }}">
+          <p class="entry-head">
+            <a class="entry-title" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+            {%- if post.favorite %}
+            <span class="favorite" role="img" aria-label="One of my favorites" title="One of my favorites"></span>
+            {%- endif %}
+            <span class="entry-leader" aria-hidden="true"></span>
+            <time class="entry-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d" }}</time>
+          </p>
+          {%- if post.tagline %}
+          <p class="entry-tagline">{{ post.tagline }}</p>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ol>
+    </section>
+    {%- endfor %}
+    {%- for topic in site.data.topics %}
+    <p class="topic-empty" data-topic-empty="{{ topic.id }}" hidden>No articles on {{ topic.name | downcase }} yet.</p>
+    {%- endfor %}
+  </div>
 </div>

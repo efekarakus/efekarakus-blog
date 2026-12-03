@@ -1,0 +1,28 @@
+// EB Garamond, a revival of Claude Garamond's 16th-century types, for all
+// text. Caveat, a handwriting face, only for annotations in figures; the
+// browser downloads it only on pages that use it. Both are subset to Latin
+// (including Turkish) and licensed under the SIL Open Font License, which is
+// next to the files.
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/assets/fonts/eb-garamond-roman.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/assets/fonts/eb-garamond-italic.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("/assets/fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

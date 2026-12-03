@@ -1,0 +1,203 @@
+// Buttons, filter chips, the newsletter form, and callout boxes. All share
+// the rough box from the sketch helpers: an outline with a fill that spills out.
+@use "sass:map";
+@use "tokens" as *;
+@use "sketch" as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.42em 1.15em 0.5em;
+  border: 0;
+  background: sketch-box(highlight(sky), $ink) no-repeat center / 100% 100%;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    background-image: sketch-box(highlight(sky), $ink, 2);
+    transform: rotate(-0.6deg);
+  }
+
+  &:active {
+    transform: translateY(1px) rotate(-0.6deg);
+  }
+
+  &:disabled {
+    background-image: sketch-box(none, $ink-4);
+    color: var(--ink-3);
+    cursor: default;
+    transform: none;
+  }
+}
+
+.button-quiet {
+  background-image: sketch-box(none, $ink-3);
+
+  &:hover {
+    background-image: sketch-box(highlight(yellow), $ink, 2);
+  }
+}
+
+// Filter chips on the home page and topic labels on articles.
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 0.28em 0.9em 0.36em;
+  background: sketch-box(none, $ink-4) no-repeat center / 100% 100%;
+  color: var(--ink-2);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    background-image: sketch-box(highlight(yellow), $ink-3, 2);
+    color: var(--ink);
+  }
+
+  &[aria-current="true"] {
+    background-image: sketch-box(highlight(yellow), $ink);
+    color: var(--ink);
+  }
+
+  @each $name, $color in $highlights {
+    &.chip-#{$name}[aria-current="true"],
+    &.chip-#{$name}.chip-filled {
+      background-image: sketch-box($color, $ink);
+    }
+  }
+}
+
+.chip-count {
+  color: var(--ink-3);
+  font-size: 0.8em;
+  font-variant-numeric: oldstyle-nums;
+}
+
+.chip-small {
+  padding: 0.16em 0.75em 0.24em;
+  font-size: 0.78em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+// The newsletter sign-up.
+.subscribe {
+  display: grid;
+  gap: 0.5em;
+
+  label {
+    color: var(--ink-2);
+    font-style: italic;
+  }
+}
+
+.subscribe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 0.9em;
+  align-items: center;
+}
+
+.input {
+  flex: 1 1 14em;
+  min-width: 0;
+  max-width: 22em;
+  padding: 0.45em 1.1em 0.5em;
+  border: 0;
+  background: sketch-box($paper-raised, $ink-3) no-repeat center / 100% 100%;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95em;
+
+  &::placeholder {
+    color: var(--ink-3);
+    font-style: italic;
+  }
+
+  &:focus {
+    outline: none;
+    background-image: sketch-box($paper-raised, $rubric, 2, 1.6);
+  }
+}
+
+// Callouts, from GitHub-style alerts in markdown: > [!NOTE]
+.callout {
+  position: relative;
+  margin: 1.8em 0;
+  padding: 0.95em 1.3em 1.05em;
+  background: sketch-panel(rgba(255, 253, 247, 0.65), $ink-3) no-repeat center / 100% 100%;
+
+  > * + * {
+    margin-top: 0.6em;
+  }
+
+  > .callout-title + * {
+    margin-top: 0.35em;
+  }
+
+  .callout-title {
+    width: fit-content;
+    font-weight: 600;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+    @include highlighted(highlight(sky));
+  }
+}
+
+@each $kind, $color in (note: sky, tip: mint, important: lilac, warning: peach, caution: rose) {
+  .callout-#{$kind} .callout-title {
+    background-image: marker(highlight($color));
+  }
+}
+
+// Labels from the old {% include label.html %} snippet.
+.label {
+  display: inline-block;
+  margin: 0 0.12em;
+  padding: 0 0.45em 0.08em;
+  background: sketch-box(none, $ink-3) no-repeat center / 100% 100%;
+  font-size: 0.86em;
+  font-style: normal;
+  line-height: 1.35;
+  white-space: nowrap;
+
+  &.g {
+    background-image: sketch-box(highlight(mint), $ink-3);
+  }
+
+  &.p {
+    background-image: sketch-box(highlight(rose), $ink-3);
+  }
+
+  &.t {
+    background-image: sketch-box(highlight(yellow), $ink-4);
+  }
+
+  // Older posts color labels inline; keep their color, add a rough edge.
+  &[style*="background-color"] {
+    border-radius: 0.55em 0.2em 0.5em 0.25em / 0.3em 0.6em 0.25em 0.55em;
+    padding: 0.02em 0.5em 0.1em;
+  }
+}
+
+.favorite {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  background: star(highlight(yellow), $rubric) no-repeat center / contain;
+  vertical-align: -0.05em;
+}
+
+.fleuron {
+  color: var(--rubric);
+  text-align: center;
+  font-size: 1.15em;
+  line-height: 1;
+}

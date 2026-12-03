@@ -1,0 +1,76 @@
+// Classes that older articles set with kramdown attributes, e.g.
+// ![alt](image.png){: .center-image .medium }
+@use "tokens" as *;
+
+.center-image {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+span.center-image {
+  color: var(--ink-3);
+  font-size: 0.86em;
+}
+
+img.medium {
+  width: 80%;
+}
+
+img.mediumish {
+  width: 70%;
+}
+
+@media (max-width: $small-screen) {
+  img.medium,
+  img.mediumish {
+    width: 100%;
+  }
+}
+
+img.sparkline {
+  max-width: 7%;
+  vertical-align: middle;
+}
+
+.prose blockquote.inline-blockquote {
+  margin-bottom: 0.4em;
+}
+
+.prose p.after-blockquote {
+  margin-top: 0.4em;
+}
+
+.tab-once {
+  margin-left: 2.5rem;
+}
+
+// Images floated next to a paragraph with an inline style.
+.prose img[style*="float"] {
+  margin-top: 0.3em !important;
+  margin-bottom: 0.5em !important;
+}
+
+@media print {
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .site-nav,
+  .site-footer,
+  .toc,
+  .post-subscribe,
+  .post-pagination,
+  .code-copy,
+  .heading-anchor,
+  .viz-controls,
+  .viz-steps {
+    display: none !important;
+  }
+
+  .prose a {
+    background-image: none !important;
+    text-decoration: underline;
+  }
+}

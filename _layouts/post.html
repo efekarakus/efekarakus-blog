@@ -1,43 +1,57 @@
 ---
 layout: default
 ---
-<article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-
+{%- assign topic = site.data.topics | where: "id", page.topic | first -%}
+{%- assign words = content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 230 | at_least: 1 -%}
+{%- assign published = page.date | date: "%Y-%m-%d" -%}
+{%- assign revised = page.last_modified_at | date: "%Y-%m-%d" -%}
+<article class="post post-layout" data-topic="{{ page.topic }}">
   <header class="post-header">
-    <h1 class="post-title p-name" itemprop="name headline">
-      <a href="{{page.url}}">{{ page.title | escape }}</a>
-    </h1>
+    {%- if topic %}
+    <p class="post-topic"><a class="chip chip-small chip-filled chip-{{ topic.color }}" href="{{ '/' | relative_url }}?topic={{ topic.id }}">{{ topic.name }}</a></p>
+    {%- endif %}
+    <h1 class="post-title">{{ page.title | escape }}</h1>
+    {%- if page.tagline %}
+    <p class="post-tagline">{{ page.tagline }}</p>
+    {%- endif %}
     <p class="post-meta">
-      <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
-        {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
-        <span>Published: {{ page.date | date: date_format }} </span>
-      </time>
-      {%- if page.author -%}
-      • <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card"
-          itemprop="name">{{ page.author | escape }}</span></span>
-      {%- endif -%}
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      <span aria-hidden="true">&ensp;·&ensp;</span>{{ minutes }} min read
     </p>
   </header>
 
-  <div class="post-content e-content" itemprop="articleBody">
-    {{ content }}
-    {%- if page.last_modified_at != page.date -%}
-    <p class="post-meta">
-      <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
-        <span>Last modified: {{ page.last_modified_at | date: date_format }}</span>
-      </time>
-    </p>
-    {%- endif -%}
+  <div class="post-body">
+    <nav class="toc" aria-label="Contents" hidden></nav>
+    <div class="post-content prose">
+      {{ content }}
+    </div>
   </div>
 
-
-
-  {%- if site.disqus.shortname -%}
-  {%- include disqus_comments.html -%}
-  {%- endif -%}
-
-  <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
+  <footer class="post-footer">
+    <p class="fleuron" aria-hidden="true">❦</p>
+    {%- if revised > published %}
+    <p class="post-revised">Last revised on <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%B %-d, %Y" }}</time>.</p>
+    {%- endif %}
+    <div class="post-subscribe">
+      {%- include subscribe.html id="post" prompt="Enjoyed this? Get the next article by email." -%}
+    </div>
+    {%- if page.previous or page.next %}
+    <nav class="post-pagination" aria-label="More articles">
+      {%- if page.previous %}
+      <a class="older" href="{{ page.previous.url | relative_url }}" rel="prev"><span>Older</span><strong>{{ page.previous.title | escape }}</strong></a>
+      {%- endif %}
+      {%- if page.next %}
+      <a class="newer" href="{{ page.next.url | relative_url }}" rel="next"><span>Newer</span><strong>{{ page.next.title | escape }}</strong></a>
+      {%- endif %}
+    </nav>
+    {%- endif %}
+  </footer>
 </article>
-
-<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-<script id="MathJax-script" src="/js/tex-mml-chtml.js"></script>
+{%- if content contains "\(" or content contains "\[" %}
+<script>window.MathJax = { chtml: { matchFontHeight: false, scale: 1.02 } };</script>
+<script id="MathJax-script" async src="{{ '/js/tex-mml-chtml.js' | relative_url }}"></script>
+{%- endif %}
+{%- if content contains "data-viz=" %}
+<script type="module" src="{{ '/assets/js/viz/index.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{%- endif %}

@@ -1,0 +1,10 @@
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="site-header-inner wrap">
+    <a class="site-title" href="{{ '/' | relative_url }}" rel="author">{{ site.title | escape }}</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>Articles</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About</a>
+    </nav>
+  </div>
+</header>

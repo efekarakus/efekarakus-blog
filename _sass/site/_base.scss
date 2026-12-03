@@ -1,0 +1,130 @@
+@use "sass:map";
+@use "tokens" as *;
+@use "sketch" as *;
+
+:root {
+  --paper: #{$paper};
+  --paper-deep: #{$paper-deep};
+  --paper-raised: #{$paper-raised};
+  --ink: #{$ink};
+  --ink-2: #{$ink-2};
+  --ink-3: #{$ink-3};
+  --ink-4: #{$ink-4};
+  --rule: #{$rule};
+  --rubric: #{$rubric};
+  @each $name, $color in $highlights {
+    --hl-#{$name}: #{$color};
+  }
+  @each $name, $color in $inks {
+    --ink-#{$name}: #{$color};
+  }
+  --serif: #{$serif};
+  --hand: #{$hand};
+  --mono: #{$mono};
+  --measure: #{$measure};
+
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, blockquote, pre, figure, dl, dd, ol, ul {
+  margin: 0;
+}
+
+html {
+  background: var(--paper);
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: paper-grain() var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  // 19px on phones, growing to 22px on large screens.
+  font-size: clamp(1.1875rem, 1.06rem + 0.4vw, 1.375rem);
+  line-height: 1.58;
+  font-kerning: normal;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-feature-settings: "kern", "liga", "clig", "calt";
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+  vertical-align: middle;
+}
+
+::selection {
+  background: highlight(yellow);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px dashed var(--rubric);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.4em 0.8em;
+  background: sketch-box(highlight(yellow), $ink) no-repeat center / 100% 100%;
+  color: var(--ink);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

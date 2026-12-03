@@ -1,0 +1,807 @@
+// Interactive figures: diagrams (```flow) and charts (```chart). The figure
+// scripts build the elements styled here.
+@use "sass:map";
+@use "tokens" as *;
+@use "sketch" as *;
+
+.viz {
+  position: relative;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  margin-top: 2.2em !important;
+  margin-bottom: 2.2em !important;
+}
+
+// Wide figures reach into the margins when there is room.
+.viz-wide {
+  --viz-width: min(100vw - 2.6rem, 58rem);
+  width: var(--viz-width);
+  margin-left: calc(50% - var(--viz-width) / 2);
+}
+
+.viz-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+
+  .viz-title {
+    margin-bottom: 0.1rem;
+  }
+}
+
+.viz-title {
+  margin-bottom: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.86em;
+  font-weight: 500;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.viz-fallback {
+  padding: 0.8em 1.2em 0.9em;
+  background: sketch-panel($paper-raised, $ink-4) no-repeat center / 100% 100%;
+  color: var(--ink-2);
+  font-size: 0.86em;
+
+  ul {
+    margin-top: 0.4em;
+  }
+}
+
+.viz-error {
+  margin: 1.6em 0;
+  padding: 0.9em 1.3em 1em;
+  background: sketch-panel(highlight(rose), $rubric) no-repeat center / 100% 100%;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 0.9em;
+}
+
+// Colors for any element in a figure.
+@each $name, $color in $highlights {
+  .viz .fill-#{$name} {
+    fill: $color;
+  }
+  .viz .stroke-#{$name} {
+    stroke: ink($name);
+  }
+}
+
+// ---- diagrams ---------------------------------------------------------------
+
+.flow-stage {
+  position: relative;
+  isolation: isolate;
+  height: 320px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+
+  // The dotted canvas, shifted a little off its pencil frame. The dots move
+  // with the diagram when it is panned or zoomed.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 7px 4px 4px 7px;
+    z-index: -1;
+    border-radius: 5px 8px 6px 9px;
+    background-color: rgba(255, 253, 247, 0.62);
+    background-image: radial-gradient(circle, rgba(116, 105, 92, 0.36) 1px, transparent 1.3px);
+    background-size: var(--grid-size, 20px) var(--grid-size, 20px);
+    background-position: calc(var(--grid-x, 0px) - 7px) calc(var(--grid-y, 0px) - 7px);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: sketch-panel(none, $ink-4) no-repeat center / 100% 100%;
+    pointer-events: none;
+  }
+
+  &.is-panning,
+  &.is-dragging-node,
+  &.is-dragging-node .flow-node {
+    cursor: grabbing;
+  }
+}
+
+.flow-viewport {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+// The SVGs for edges and dots have no size of their own and draw outside
+// their box, so the base rule that keeps images within their container must
+// not shrink them away.
+.flow-edges,
+.flow-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.flow-nodes,
+.flow-labels {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.flow-labels {
+  pointer-events: none;
+}
+
+.flow-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 5.5em;
+  max-width: 13em;
+  padding: 0.55em 1.05em 0.62em;
+  color: var(--ink);
+  font-size: 0.76em;
+  line-height: 1.25;
+  text-align: center;
+  cursor: grab;
+  transition: opacity 0.25s ease;
+
+  // The fill, shifted off the outline the way Excalidraw draws it.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 3px -4px -4px 3px;
+    z-index: -2;
+    border-radius: 9px 6px 10px 7px;
+    background: sketch-box($paper-raised) no-repeat center / 100% 100%;
+  }
+
+  // The outline: a crisp card, as in React Flow.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.25px solid rgba(43, 38, 32, 0.78);
+    border-radius: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  &.is-focus::after {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(255, 226, 127, 0.75);
+  }
+
+  code {
+    font-size: 0.86em;
+  }
+}
+
+@each $name, $color in $highlights {
+  .flow-node.color-#{$name}::before {
+    background-image: sketch-box($color);
+  }
+}
+
+.flow-node-label {
+  font-weight: 500;
+}
+
+.flow-node-detail {
+  margin-top: 0.15em;
+  color: var(--ink-3);
+  font-size: 0.86em;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.flow-node.shape-pill {
+  padding-inline: 1.4em;
+
+  &::before,
+  &::after {
+    border-radius: 999px;
+  }
+
+  &::before {
+    background: $paper-raised;
+    transform: rotate(-1.2deg);
+  }
+}
+
+.flow-node.shape-circle {
+  padding: 0.6em;
+
+  &::before,
+  &::after {
+    border-radius: 50%;
+  }
+
+  &::before {
+    background: $paper-raised;
+    transform: rotate(-4deg) scale(1.02, 0.97);
+  }
+}
+
+@each $name, $color in $highlights {
+  .flow-node.shape-pill.color-#{$name}::before,
+  .flow-node.shape-circle.color-#{$name}::before {
+    background: $color;
+  }
+}
+
+// A cylinder, for databases and queues: rounded ends and a rim.
+.flow-node.shape-database {
+  padding-top: 1.35em;
+
+  &::before,
+  &::after {
+    border-radius: 50% / 0.9em;
+  }
+
+  .flow-node-lip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1.25em;
+    border: 1.25px solid rgba(43, 38, 32, 0.78);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+
+// A sticky note: handwriting on a slightly turned square of color.
+.flow-node.shape-note {
+  font-family: var(--hand);
+  font-size: 1.02em;
+  line-height: 1.1;
+  transform-origin: center;
+
+  &::before {
+    inset: 0;
+    border-radius: 2px 2px 14px 2px;
+    background: highlight(yellow);
+    box-shadow: 0 6px 10px -8px rgba(43, 38, 32, 0.5);
+    transform: rotate(-1.5deg);
+  }
+
+  &::after {
+    border: 0;
+  }
+
+  .flow-node-label {
+    font-weight: 600;
+  }
+
+  .flow-node-detail {
+    font-style: normal;
+    color: var(--ink-2);
+  }
+}
+
+// Free text, like a note written on the canvas.
+.flow-node.shape-text {
+  min-width: 0;
+  max-width: 10em;
+  padding: 0.2em 0.3em;
+  color: var(--ink-2);
+  font-family: var(--hand);
+  font-size: 1em;
+  line-height: 1.1;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
+.flow-edge-path {
+  fill: none;
+  stroke: #8e8373;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: stroke 0.2s, stroke-width 0.2s;
+}
+
+.flow-edge-arrow {
+  fill: #8e8373;
+  transition: fill 0.2s;
+}
+
+.flow-edge {
+  transition: opacity 0.25s ease;
+}
+
+.flow-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.flow-edge.style-dashed .flow-edge-path {
+  stroke-dasharray: 6 5;
+}
+
+.flow-edge.style-dotted .flow-edge-path {
+  stroke-dasharray: 0.5 6;
+  stroke-width: 2.2;
+}
+
+.flow-edge.is-animated .flow-edge-path {
+  stroke-dasharray: 6 5;
+  animation: flow-dash 0.7s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+
+.flow-edge.is-focus {
+  .flow-edge-path {
+    stroke: var(--rubric);
+    stroke-width: 2.1;
+  }
+
+  .flow-edge-arrow {
+    fill: var(--rubric);
+  }
+}
+
+.flow-handle {
+  transition: opacity 0.25s ease;
+  fill: var(--ink-2);
+  stroke: var(--paper-raised);
+  stroke-width: 1.5;
+}
+
+.flow-traveller {
+  fill: var(--rubric);
+  stroke: var(--paper-raised);
+  stroke-width: 1.5;
+}
+
+.flow-edge-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 0.4em 0.1em;
+  border-radius: 0.5em 0.3em 0.55em 0.35em;
+  background: rgba(250, 245, 233, 0.92);
+  color: var(--ink-2);
+  width: max-content;
+  max-width: 6.5em;
+  hyphens: manual;
+  font-family: var(--hand);
+  font-size: 0.86em;
+  line-height: 1.05;
+  text-align: center;
+  transition: opacity 0.25s ease, color 0.2s;
+
+  &.is-focus {
+    color: var(--rubric);
+  }
+}
+
+.flow-stage.is-focusing {
+  .flow-node:not(.is-focus) {
+    opacity: 0.3;
+  }
+
+  .flow-edge:not(.is-focus) {
+    opacity: 0.18;
+  }
+
+  .flow-edge-label:not(.is-focus),
+  .flow-handle:not(.is-focus) {
+    opacity: 0.25;
+  }
+}
+
+.flow-controls {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.flow-control {
+  display: block;
+  width: 30px;
+  height: 28px;
+  padding: 6px 7px;
+  border: 0;
+  background: sketch-box($paper-raised, $ink-3) no-repeat center / 100% 100%;
+  cursor: pointer;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    background-image: sketch-box(highlight(yellow), $ink-2, 2);
+  }
+}
+
+// Step-by-step walkthrough under a diagram.
+.viz-steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+
+  .button {
+    flex: none;
+    font-size: 0.82em;
+  }
+}
+
+.viz-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.viz-step-text {
+  min-height: 2.9em;
+  color: var(--ink-2);
+  font-size: 0.88em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.viz-step-count {
+  margin-right: 0.4em;
+  color: var(--rubric);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.viz-step-dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 0.4rem;
+}
+
+.viz-step-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1.3px solid var(--ink-4);
+  border-radius: 50% 45% 52% 48%;
+  background: transparent;
+  cursor: pointer;
+
+  &[aria-current="true"] {
+    border-color: var(--rubric);
+    background: var(--rubric);
+  }
+
+  &:hover {
+    border-color: var(--ink-2);
+  }
+}
+
+@media (max-width: $small-screen) {
+  .viz-steps {
+    flex-wrap: wrap;
+  }
+
+  .viz-step-body {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .viz-step-next {
+    margin-left: auto;
+  }
+}
+
+// ---- charts -------------------------------------------------------------------
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.82em;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.1em 0.3em;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="false"] {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.chart-swatch {
+  width: 1.7em;
+  height: 0.7em;
+}
+
+@each $name, $color in $inks {
+  .chart-legend-item.color-#{$name} .chart-swatch {
+    background: underline($color, 1, 3) no-repeat center / 100% 100%;
+  }
+  .chart-tooltip .color-#{$name} b {
+    color: $color;
+  }
+}
+
+.chart-plot {
+  position: relative;
+}
+
+.chart-svg {
+  display: block;
+  overflow: visible;
+  font-family: var(--serif);
+  touch-action: pan-y;
+}
+
+.chart-grid line {
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.chart-grid .chart-tick-mark {
+  stroke: var(--ink-3);
+  stroke-dasharray: none;
+}
+
+.chart-tick {
+  fill: var(--ink-3);
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.chart-axes path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &.style-dashed {
+    stroke-dasharray: 7 6;
+  }
+
+  &.style-dotted {
+    stroke-dasharray: 0.5 6;
+    stroke-width: 3;
+  }
+}
+
+.chart-area {
+  opacity: 0.6;
+}
+
+.chart-annotation path {
+  fill: none;
+  stroke: var(--rubric);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
+}
+
+.chart-note {
+  color: var(--rubric);
+  font-family: var(--hand);
+  font-size: 18px;
+  line-height: 1.05;
+
+  &.is-left {
+    text-align: right;
+  }
+}
+
+.chart-axis-label {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.chart-axis-label-x {
+  text-align: center;
+}
+
+.chart-guide {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart-dot {
+  fill: var(--paper-raised);
+  stroke-width: 2.4;
+}
+
+.chart-bar-outline {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-bar {
+  transition: opacity 0.2s;
+
+  &.is-dim {
+    opacity: 0.4;
+  }
+}
+
+.chart-bar-value {
+  fill: var(--ink-2);
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.chart-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  min-width: 9.5em;
+  padding: 0.5em 0.9em 0.65em;
+  background: sketch-panel($paper-raised, $ink-3) no-repeat center / 100% 100%;
+  color: var(--ink-2);
+  font-size: 0.74em;
+  line-height: 1.35;
+  pointer-events: none;
+
+  p {
+    color: var(--ink-3);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+  }
+
+  ul {
+    margin: 0.2em 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.2em;
+  }
+
+  b {
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+// Sliders for chart parameters.
+.viz-params {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.7rem 1.8rem;
+  margin-top: 0.8rem;
+  font-size: 0.84em;
+}
+
+.viz-param {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.viz-param-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  color: var(--ink-2);
+}
+
+.viz-param-value {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  @include highlighted(highlight(yellow));
+}
+
+@mixin slider-track {
+  height: 10px;
+  border: 0;
+  background: underline($ink-3, 1, 1.8) no-repeat center / 100% 100%;
+}
+
+@mixin slider-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1.6px solid var(--ink);
+  border-radius: 52% 46% 50% 48%;
+  background: highlight(rose);
+  cursor: grab;
+}
+
+.viz-param input[type="range"] {
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    @include slider-track;
+  }
+
+  &::-webkit-slider-thumb {
+    @include slider-thumb;
+    margin-top: -5px;
+    -webkit-appearance: none;
+  }
+
+  &::-moz-range-track {
+    @include slider-track;
+  }
+
+  &::-moz-range-thumb {
+    @include slider-thumb;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px highlight(yellow);
+    }
+
+    &::-moz-range-thumb {
+      box-shadow: 0 0 0 3px highlight(yellow);
+    }
+  }
+}

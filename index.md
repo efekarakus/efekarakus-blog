@@ -1,6 +1,5 @@
 ---
-# Feel free to add content and custom Front Matter to this file.
-# To modify the layout, see https://jekyllrb.com/docs/themes/#overriding-theme-defaults
-
 layout: home
 ---
+
+Lessons I've learned on software engineering and programming methodology, written down so that I keep remembering them. By [Efe Karakus](/about/).

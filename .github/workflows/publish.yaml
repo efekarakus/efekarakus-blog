@@ -11,10 +11,11 @@ jobs:
     steps:
       - name: Checkout master
         uses: actions/checkout@v4
-      - name: Create jekyll dirs
-        run: mkdir .jekyll-cache _site
+        with:
+          # The full history lets each post show when it was last revised.
+          fetch-depth: 0
       - name: Build site
-        run: make docker-build
+        run: make build
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:

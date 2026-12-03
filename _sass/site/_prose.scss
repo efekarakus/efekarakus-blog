@@ -1,0 +1,264 @@
+// Typography for running text: articles, the about page, the home intro.
+@use "sass:map";
+@use "tokens" as *;
+@use "sketch" as *;
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// Links are underlined with a pencil stroke in red ink. On hover a
+// highlighter sweeps in behind the text from the left.
+@mixin pencil-link($variant: 1, $hover: rose) {
+  background-image: marker(highlight($hover), $variant), underline($rubric, $variant);
+  background-repeat: no-repeat;
+  background-position: left center, left bottom;
+  background-size: 0% 100%, 100% 0.38em;
+  padding: 0 0.1em 0.06em;
+  margin: 0 -0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 100%, 100% 0.38em;
+  }
+}
+
+.prose {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+
+  // Vary the stroke from link to link so they look drawn, not stamped.
+  a:not(.footnote, .reversefootnote, .heading-anchor, .chip, .button) {
+    @include pencil-link(1);
+  }
+  a:not(.footnote, .reversefootnote, .heading-anchor, .chip, .button):nth-of-type(3n + 2) {
+    background-image: marker(highlight(rose), 2), underline($rubric, 2);
+  }
+  a:not(.footnote, .reversefootnote, .heading-anchor, .chip, .button):nth-of-type(3n) {
+    background-image: marker(highlight(rose), 1), underline($rubric, 3);
+  }
+
+  > * + * {
+    margin-top: 1.05em;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  h2,
+  h3,
+  h4 {
+    position: relative;
+    color: var(--ink);
+    text-wrap: balance;
+    hyphens: manual;
+    scroll-margin-top: 1.5rem;
+  }
+
+  h2 {
+    margin-top: 2.1em;
+    font-size: 1.42em;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+  }
+
+  h3 {
+    margin-top: 1.8em;
+    font-size: 1.18em;
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  h4 {
+    margin-top: 1.6em;
+    font-size: 1em;
+    font-weight: 500;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.07em;
+  }
+
+  h2 + *,
+  h3 + *,
+  h4 + * {
+    margin-top: 0.55em;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  li + li,
+  li > ul,
+  li > ol {
+    margin-top: 0.35em;
+  }
+
+  li > p + p {
+    margin-top: 0.6em;
+  }
+
+  ul > li::marker,
+  ol > li::marker {
+    color: var(--rubric);
+  }
+
+  ul {
+    list-style-type: "–  ";
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  em em,
+  i em,
+  em i {
+    font-style: normal;
+  }
+
+  blockquote {
+    margin-top: 1.4em;
+    margin-bottom: 1.4em;
+    padding: 0.1em 0 0.1em 1.3em;
+    background: pencil-rule($ink-4) no-repeat left top / 6px 100%;
+    color: var(--ink-2);
+
+    > * + * {
+      margin-top: 0.7em;
+    }
+
+    + * {
+      margin-top: 0;
+    }
+  }
+
+  // A fleuron instead of a line between sections.
+  hr {
+    margin: 2.2em 0;
+    border: 0;
+    height: 1.5em;
+    text-align: center;
+    overflow: visible;
+
+    &::before {
+      content: "❦";
+      color: var(--rubric);
+      font-size: 1.15em;
+    }
+  }
+
+  img {
+    border-radius: 2px;
+    // Multiply blends white image backgrounds into the paper.
+    mix-blend-mode: multiply;
+  }
+
+  figure {
+    margin-top: 1.8em;
+    margin-bottom: 1.8em;
+  }
+
+  figcaption {
+    margin-top: 0.7em;
+    color: var(--ink-3);
+    font-size: 0.86em;
+    font-style: italic;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.6em;
+    margin-bottom: 1.6em;
+    font-size: 0.9em;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.4;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  th {
+    font-weight: 500;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    text-align: left;
+    border-bottom: 1px solid var(--ink-3);
+  }
+
+  th,
+  td {
+    padding: 0.45em 0.8em 0.45em 0;
+    vertical-align: top;
+  }
+
+  tr + tr td {
+    border-top: 1px solid var(--rule);
+  }
+
+  // Highlighted passages.
+  mark,
+  .text-highlight {
+    @include highlighted(highlight(yellow));
+    color: inherit;
+  }
+
+  // Footnotes at the end of an article. On wide screens the script moves
+  // them into the margin as sidenotes and this list is hidden.
+  .footnotes {
+    margin-top: 3em;
+    padding-top: 1.2em;
+    background: underline($ink-4, 2) no-repeat left top / 8em 0.4em;
+    color: var(--ink-2);
+    font-size: 0.86em;
+    line-height: 1.5;
+
+    ol {
+      padding-left: 1.3em;
+    }
+
+    li + li {
+      margin-top: 0.5em;
+    }
+  }
+
+  sup,
+  sub {
+    line-height: 0;
+  }
+
+  // Footnote references: a small red number with a highlight on hover.
+  a.footnote {
+    padding: 0 0.15em;
+    color: var(--rubric);
+    font-size: 0.82em;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+    border-radius: 0.3em 0.15em 0.35em 0.2em;
+    transition: background-color 0.2s;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded="true"] {
+      background: highlight(rose);
+      color: var(--ink);
+    }
+  }
+
+  a.reversefootnote {
+    color: var(--ink-3);
+  }
+}

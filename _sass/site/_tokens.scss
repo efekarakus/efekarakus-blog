@@ -1,0 +1,63 @@
+// Colors, type, and sizes shared by every stylesheet. Sass values are needed
+// where colors are baked into SVG backgrounds; everything else reads the CSS
+// CSS custom properties that the base styles define from these values.
+@use "sass:map";
+@use "sass:meta";
+
+$paper: #faf5e9;        // page background: warm, slightly yellow paper
+$paper-deep: #f2eadb;   // code blocks, panels
+$paper-raised: #fffdf7; // cards, diagram nodes, inputs
+$ink: #2b2620;          // body text
+$ink-2: #4d453c;        // quotes, secondary text
+$ink-3: #74695c;        // dates, captions
+$ink-4: #a69a88;        // faint strokes
+$rule: #e2d8c5;         // hairlines
+$rubric: #b03a2c;       // red ink of old books: drop caps, underlines, markers
+
+// Highlighter colors, used as fills behind text and shapes.
+$highlights: (
+  "yellow": #ffe27f,
+  "rose": #f9c2b8,
+  "sky": #bfdcf3,
+  "mint": #c7e8c0,
+  "lilac": #e0cff2,
+  "peach": #fcd3a6,
+);
+
+// Darker inks of the same hues, for lines and text that must stay legible.
+$inks: (
+  "yellow": #a07c08,
+  "rose": #bf4436,
+  "sky": #2e6ca3,
+  "mint": #377d4c,
+  "lilac": #7650aa,
+  "peach": #b5631a,
+);
+
+// Color names arrive as strings (rose) or, for yellow, as a CSS color.
+@function _key($name) {
+  @if meta.type-of($name) == color {
+    @return meta.inspect($name);
+  }
+  @return "#{$name}";
+}
+
+@function highlight($name) {
+  @return map.get($highlights, _key($name));
+}
+
+@function ink($name) {
+  @return map.get($inks, _key($name));
+}
+
+$serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+$hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+$mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+// Width of the text column, and the breakpoint where the table of contents
+// and sidenotes move into the margins.
+$measure: 41rem;
+$margin-column: 12.5rem;
+$gutter: 3rem;
+$wide-screen: 76rem;
+$small-screen: 40rem;
