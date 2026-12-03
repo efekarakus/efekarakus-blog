@@ -5,14 +5,21 @@ layout: default
   Every article, newest first, grouped by year. The topic buttons filter the
   list in the browser and keep the choice in the address (/?topic=craft);
   without JavaScript they still link there and the whole list shows. Topics
-  without articles are left out.
+  without articles are left out, and the buttons are left out entirely while
+  every article shares one topic.
 {%- endcomment -%}
 {%- assign posts = site.posts -%}
+{%- assign used_topics = 0 -%}
+{%- for topic in site.data.topics -%}
+  {%- assign topic_posts = posts | where: "topic", topic.id -%}
+  {%- if topic_posts.size > 0 -%}{%- assign used_topics = used_topics | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
 <div class="home wrap">
   <section class="home-intro prose">
     {{ content }}
   </section>
 
+  {%- if used_topics > 1 %}
   <nav class="topics" aria-label="Topics" data-topic-filter>
     <a class="chip" href="{{ '/' | relative_url }}" data-topic="" aria-current="true">All <span class="chip-count">{{ posts.size }}</span></a>
     {%- for topic in site.data.topics -%}
@@ -25,6 +32,7 @@ layout: default
   {%- for topic in site.data.topics %}
   <p class="topic-note" data-topic-note="{{ topic.id }}" hidden>{{ topic.description }}</p>
   {%- endfor %}
+  {%- endif %}
 
   <div class="index">
     {%- assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}

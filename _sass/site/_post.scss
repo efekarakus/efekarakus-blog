@@ -18,20 +18,20 @@
 }
 
 .post-title {
-  font-size: clamp(2.05em, 1.6em + 1.6vw, 2.65em);
+  font-size: clamp(1.8em, 1.45em + 1.1vw, 2.25em);
   font-weight: 500;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.012em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .post-tagline {
   margin-top: 0.8rem;
   color: var(--ink-2);
-  font-size: 1.16em;
+  font-size: 1.05em;
   font-style: italic;
-  line-height: 1.4;
-  text-wrap: balance;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .post-meta {
